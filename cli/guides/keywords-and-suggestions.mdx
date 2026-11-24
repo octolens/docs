@@ -108,8 +108,8 @@ offers a read-only deletion preview — see the
 ## The AI suggestions review loop
 
 Octolens continuously proposes keyword-tuning changes — "add this exclude
-word", "disable this noisy source" — as **suggestions** you accept or reject.
-The loop is three commands:
+word", "disable this noisy source" — as **suggestions** you accept or reject,
+and an accepted one can be undone for 14 days. The loop is four commands:
 
 ```bash
 # 1. What is pending? Each row leads with the id the next two commands take.
@@ -122,6 +122,10 @@ octolens suggestions accept 123 --value 'jobs,careers'
 # 3. Dismiss one, or everything pending for a keyword at once
 octolens suggestions reject 124
 octolens suggestions reject --keyword 'acme corp'
+
+# 4. Changed your mind? See what you accepted, and undo one
+octolens suggestions list --applied
+octolens suggestions undo 123
 ```
 
 `suggestions list --keyword 'acme corp'` narrows to one keyword's pending
@@ -144,6 +148,21 @@ Three semantics that make the loop safe to script:
 - **What was applied is reported.** `accept` returns `appliedChanges` with
   the exact values written, in the same canonical comma-separated form
   `keywords update` accepts, so values round-trip between the two commands.
+- **A stale suggestion is withdrawn, not applied.** `accept` re-checks the
+  suggested value on the keyword's last 90 days of mentions first; one that
+  no longer holds (it would now cut mentions about you, or no longer matches
+  enough that are not) exits with `SUGGESTION_STALE` (HTTP 409), is withdrawn
+  and writes nothing.
+- **An accept can be undone for 14 days.** Accepting also removes the past
+  mentions from the keyword's last 90 days that the change excludes (only
+  mentions scored not about you that no other keyword matched).
+  `suggestions list --applied` shows each accepted change, how many mentions
+  it removed and until when it can be undone; `suggestions undo <id>` puts
+  the setting back and restores those mentions. A setting you edited since,
+  or a mention that changed since, is left as it is. Undo is safe to re-run.
+- **The keyword agent skips words and authors on its own.** Those changes
+  show in `suggestions list --applied` with `auto: true`; undoing one puts
+  the setting back, and the mentions it removed stay removed.
 
 A worked bulk pass — apply everything pending for one keyword:
 

@@ -474,13 +474,14 @@ Example output:
 
 ## `octolens suggestions list`
 
-List AI keyword-tuning suggestions (org-wide or per keyword)
+List AI keyword-tuning suggestions (org-wide or per keyword; --applied for accepted ones)
 
 **Flags**
 
 | Flag | Type | Required (headless) | Description |
 |---|---|---|---|
 | `--all` | `boolean` | no | Drain every page (mutually exclusive with --limit) |
+| `--applied` | `boolean` | no | List the suggestions accepted in the last 14 days (what you can undo) instead |
 | `--keyword` | `string` | no | Narrow to one keyword (id or name) |
 | `--limit` | `integer` | no | Return the first N suggestions (across pages) |
 
@@ -490,6 +491,7 @@ List AI keyword-tuning suggestions (org-wide or per keyword)
 octolens suggestions list
 octolens suggestions list --keyword 'acme corp'
 octolens suggestions list --all --json
+octolens suggestions list --applied
 ```
 
 **Returns**
@@ -518,7 +520,7 @@ With `--json`, stdout carries one JSON document with these fields. Backed by the
 | `pagination.nextCursor` | string \| null | Opaque resume cursor. `null` when the listing is complete. |
 | `totalSuggestionCount` | integer | Total pending suggestions across all keywords (the full snapshot, not just this page). |
 
-Without `--json`: A terminal renders each suggestion with its reason and impact; piped stdout emits one tab-delimited record per suggestion.
+Without `--json`: A terminal renders each suggestion with its reason and impact (with `--applied`: what changed, the mentions it removed, and the undo command or what the undo did); piped stdout emits one tab-delimited record per suggestion.
 
 <Accordion title="Example output">
 
@@ -627,6 +629,55 @@ With `--keyword`, stdout carries a keyword-scoped document instead — the resol
 
 </Accordion>
 
+With `--applied`, stdout carries the suggestions ACCEPTED in the last 14 days instead (newest first, at most 100; `--keyword` narrows them) — what each changed, the mentions it removed, and until when `suggestions undo` can undo it.
+
+| Field | Type | Description |
+|---|---|---|
+| `data` | object[] | The accepted suggestions, newest first. |
+| `data[].id` | integer | Suggestion id — what `suggestions undo` takes. |
+| `data[].keywordId` | integer | Keyword the change was applied to. |
+| `data[].keyword` | string \| null | The keyword's text; `null` when the keyword was deleted since. |
+| `data[].auto` | boolean | `true` when the keyword agent applied it on its own (skipped words and authors): undo puts the setting back, the mentions it removed stay removed. |
+| `data[].type` | string | What kind of change it was (the same values as a pending suggestion's `type`). |
+| `data[].value` | string | The value that was applied, in the same canonical form as a pending suggestion's `value`. |
+| `data[].acceptedAt` | string | When it was accepted (ISO 8601). |
+| `data[].removedPosts` | integer | Past mentions the change removed: from the keyword's last 90 days, only mentions scored not about you that no other keyword matched. |
+| `data[].inProgress` | boolean | `true` while an accept or an undo of it is still writing its setting and mentions; `suggestions undo` works once it finishes. |
+| `data[].undoneAt` | string \| null | When it was undone (ISO 8601); `null` when it was not. |
+| `data[].settingSkipped` | boolean \| null | Undone only: the setting was edited since the accept, so the undo left it as it is. `null` when not undone. |
+| `data[].restoredPosts` | integer \| null | Undone only: the removed mentions that came back (a mention that changed since is left as it is). `null` when not undone. |
+| `data[].undoAvailableUntil` | string \| null | Until when `suggestions undo` can undo it (ISO 8601); `null` when it cannot (already undone, still in progress, or past the 14 days). |
+| `pagination.nextCursor` | null | Always `null` — the list is returned whole; `--limit` heads it client-side. |
+
+<Accordion title="Example output">
+
+```json
+{
+  "data": [
+    {
+      "id": 7,
+      "keywordId": 42,
+      "keyword": "acme",
+      "auto": false,
+      "type": "add_exclude_words",
+      "value": "acme jobs,acme hiring",
+      "acceptedAt": "2026-11-19T10:00:00.000Z",
+      "removedPosts": 12,
+      "inProgress": false,
+      "undoneAt": null,
+      "settingSkipped": null,
+      "restoredPosts": null,
+      "undoAvailableUntil": "2026-12-03T10:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "nextCursor": null
+  }
+}
+```
+
+</Accordion>
+
 **Exit codes** — `0` OK · `1` UNEXPECTED · `2` USAGE. The full map is on [Exit codes](/cli/contract/exit-codes).
 
 ## `octolens suggestions reject`
@@ -677,6 +728,55 @@ Example output:
   "rejectedSuggestionIds": [
     7
   ]
+}
+```
+
+**Exit codes** — `0` OK · `1` UNEXPECTED · `2` USAGE. The full map is on [Exit codes](/cli/contract/exit-codes).
+
+## `octolens suggestions undo`
+
+Undo an accepted suggestion (its setting back, its removed mentions restored)
+
+**Arguments**
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `ID` | `integer` | required | Accepted suggestion id (from `suggestions list --applied`) |
+
+**Examples**
+
+```bash
+octolens suggestions undo 123
+octolens suggestions undo 123 --json
+```
+
+**Returns**
+
+With `--json`, stdout carries one JSON document with these fields. Backed by the v2 API operation `POST /api/v2/keywords/suggestions/undo`.
+
+| Field | Type | Description |
+|---|---|---|
+| `ok` | boolean | Always `true` — a refused undo answers the error envelope instead. |
+| `suggestionId` | integer | The undone suggestion. |
+| `success` | boolean | Always `true` (the v2 response's own success flag). |
+| `undone` | boolean | Always `true`; a repeat answers the stored outcome of the first undo. |
+| `settingSkipped` | boolean | `true` when the keyword's setting was edited since the accept, so the undo left it as it is. |
+| `restoredPosts` | integer | Mentions the accept had removed that came back (a mention that changed since is left as it is). |
+
+Refusals keep the server's code: `SUGGESTION_NOT_FOUND` (exit 4) for an id that is not an accepted suggestion of this workspace; `SUGGESTION_NOTHING_TO_UNDO`, `SUGGESTION_UNDO_EXPIRED` (past the 14 days), `SUGGESTION_ACCEPT_IN_PROGRESS` (the accept is still writing) and `SUGGESTION_UNDO_IN_PROGRESS` (another undo of it is still running) are 409s, exit 2; the last two clear on their own, retry in a moment.
+
+Without `--json`: A terminal prints one line naming what came back.
+
+Example output:
+
+```json
+{
+  "ok": true,
+  "suggestionId": 7,
+  "success": true,
+  "undone": true,
+  "settingSkipped": false,
+  "restoredPosts": 12
 }
 ```
 
