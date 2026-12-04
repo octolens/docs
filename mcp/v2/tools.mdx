@@ -1,60 +1,76 @@
 ---
 title: "Tools Reference"
-description: "Every tool the Octolens MCP server gives your AI assistant (mentions, analytics, keywords, feeds, destinations, workspace, and usage), with what each does and when your assistant uses it."
+description: "Every tool the Octolens MCP server gives your AI assistant (workspace, mentions, numbers, keywords, feeds, and setup), with what each does and when your assistant uses it."
 ---
 
-The Octolens MCP server exposes more than 40 tools. The exact set depends on your workspace's features. You don't call these directly — your AI assistant picks the right tool based on your request. This reference is for understanding what the assistant can do and for writing precise prompts.
+The Octolens MCP server gives your AI assistant the tools below. The exact set depends on your workspace's features: tools marked **feature-flagged** only appear for workspaces that have that feature. You don't call these directly — your AI assistant picks the right tool based on your request. This reference is for understanding what the assistant can do and for writing precise prompts.
 
-Tools marked <Icon icon="pen" /> **write** mutate workspace state (create or change keywords, feeds, and destinations). Everything else is read-only.
+Tools marked <Icon icon="pen" /> **write** change state: workspace settings, feedback, exports, stored searches, setup proposals, or your workspace choice. Everything else is read-only.
+
+All data is scoped to the workspace you're connected to. No tool can read or change another workspace's data.
 
 ---
 
-## Mentions & analytics
+## Workspace
 
 | Tool | What it does |
 | --- | --- |
-| `list_mentions` | Fetch posts the pipeline collected for your workspace. Filter by source, sentiment, date range, keyword IDs, tags, language, follower counts, or engagement. Supports AND-only and advanced AND/OR filter logic, plus pagination. Returns newest-first. |
-| `analytics` | Run a read-only SQL `SELECT` against your mentions data for aggregations, counts, trends, and breakdowns (e.g. share of voice, sentiment over time). Not for listing individual mentions. |
-| `analytics_context` | Returns the analytics schema and valid values (sources, etc.). The assistant calls this before composing an `analytics` query. |
-| `get_mention` | Fetch one mention with full text, author, URL, relevance, sentiment, tags and matched keywords. |
-| `list_relevant_mentions` | The newest high-relevance mentions, any sentiment. |
-| `list_negative_mentions` | The newest high-relevance negative mentions, the ones most likely to need a reply. |
-| `list_mentions_by_author` | Mentions from one author on one platform, by handle or LinkedIn profile URL. |
-| `search_mentions` | Run a one-time search of your platforms for any phrase. Results stay on the search and don't join your feed. New results count against your mention quota. |
-| `get_search` | Check a running one-time search and get its results. |
-| `mentions_summary` | Total, relevant and negative mentions for a period, compared with the period before. |
-| `volume_over_time` | Mentions per day, week or month, optionally split by keyword, platform or sentiment. |
-| `breakdown` | Share of mentions by platform, keyword, tag, language or author. |
-| `top_keywords` | Keywords ranked by volume, with their high-relevance share. |
-| `top_sources` | Platforms ranked by volume, with their high-relevance share. |
-| `sentiment_by_keyword` | Positive, neutral and negative counts per keyword. |
-| `export_mentions` | Export up to 5,000 matching mentions as a CSV download link. Limited to 5 exports per hour. |
-| `mention_feedback` <Icon icon="pen" /> | Mark a mention relevant or not relevant, or engaged or not engaged. |
+| `workspace` | Read one part of your workspace per call: `profile` (workspace and company profile), `usage` (counters against plan limits), `keywords`, `feeds` (filters and destinations), `tags`, `suggestions` (pending AI keyword tweaks), `global_filters`, `slack_channels` (resolve a channel name to its ID), or `signals` (things that need attention, each with a suggested action). Results include a link into the Octolens app where one exists. |
+| `list_workspaces` | List the workspaces you can access, with plan and keyword count, and which one the session uses. |
+| `select_workspace` <Icon icon="pen" /> | Choose which workspace your assistant works in. The choice is saved for your user; call it again to switch. Only needed if you belong to more than one workspace. |
+| `update_company` <Icon icon="pen" /> | Update the company profile that relevance scoring reads: description, use cases, competitors, relevance guidelines, name, and handles. Applies to mentions scored from now on. |
+
+**Example prompts**
+
+- "What plan am I on and how many keywords can I still add?"
+- "What needs my attention in Octolens right now?"
+
+---
+
+## Mentions
+
+| Tool | What it does |
+| --- | --- |
+| `list_mentions` | Fetch mentions the pipeline collected for your workspace, newest first. Filter by source, sentiment, relevance, keyword IDs, tags, language, date, or text, or reuse a saved feed's filters. Supports AND/OR filter groups and pagination. Can also list one author's posts. |
+| `get_mention` | Fetch one mention by its source ID or a pasted post URL: full text, author, URL, relevance, sentiment, tags, and matched keywords. |
+| `mention_feedback` <Icon icon="pen" /> | Mark a mention relevant or not relevant, or engaged or not engaged. Safe to retry. |
+| `export_mentions` <Icon icon="pen" /> | Export up to 5,000 matching mentions as a CSV download link. Limited to 5 exports per hour. |
+| `live_search` <Icon icon="pen" /> | **Feature-flagged.** Search your platforms now for any phrase over the last day, week, or month, and return AI-scored results in the same call. Results stay on the search and don't join your feed. The search is stored, and new results count against your mention quota. |
 
 **Example prompts**
 
 - "Show me the latest 20 negative mentions from Reddit and Hacker News."
+- "Find everything this author posted about us."
+
+---
+
+## Numbers & analytics
+
+| Tool | What it does |
+| --- | --- |
+| `breakdown` | Answer counts in one call: share of mentions by source, keyword, tag, language, or author; sentiment per keyword; a trend over time by day, week, or month; or totals compared with the previous period. The assistant uses this before writing SQL. |
+| `analytics` | Run a read-only SQL `SELECT` query on your workspace's own mentions data, for aggregations `breakdown` can't answer. It can't change data and can't read other workspaces' data. Mentions data lives in Tinybird (ClickHouse). Results are capped at 50 rows. Not for listing individual mentions. |
+| `analytics_context` | Return the schema for `analytics` queries: tables and columns, your workspace's keyword IDs, valid sources and sentiments, and query rules. The assistant reads this before its first `analytics` query. |
+| `keyword_health` | Check whether one keyword is noisy or using too much of your budget: weekly trend, top noise terms, domains and authors, pending suggestions, and proposed exclusions. |
+
+**Example prompts**
+
 - "Plot mention volume by week for the last quarter, split by sentiment."
+- "How many mentions did we get this week compared with last week?"
 
 ---
 
 ## Keywords
 
-A **keyword** is a phrase (brand, competitor, product, or topic) Octolens continuously searches for across your enabled platforms. Each has a numeric `id` used as a filter and as the target of keyword writes.
+A **keyword** is a phrase (brand, competitor, product, or topic) Octolens continuously searches for across your enabled platforms. Each has a numeric `id` used as a filter and as the target of keyword writes. The assistant reads keywords with `workspace` (part `keywords`).
 
 | Tool | What it does |
 | --- | --- |
-| `list_keywords` | List every keyword the workspace monitors, with IDs, platforms, tag, and status. |
-| `get_keyword` | Fetch one keyword's full configuration by ID. |
-| `find_keyword` | Find a keyword's ID from its text. |
-| `keyword_health` | Check whether a keyword is noisy: weekly trend, top noise terms, authors and domains, and suggested exclusions. |
 | `add_keyword` <Icon icon="pen" /> | Start monitoring a new phrase. Only the phrase is required — the AI fills in context, exclusions, and platforms from your company profile. Counts against your keyword limit. |
-| `update_keyword` <Icon icon="pen" /> | Change a keyword's configuration (platforms, exclusions, context, tag, etc.). |
-| `pause_keyword` <Icon icon="pen" /> | Pause or resume collection for a keyword without deleting it. |
-| `delete_keyword` <Icon icon="pen" /> | Permanently remove a keyword. |
-| `list_keyword_suggestions` | List AI-proposed keyword tweaks pending your review. |
-| `accept_keyword_suggestion` <Icon icon="pen" /> | Accept a pending keyword suggestion. |
-| `reject_keyword_suggestion` <Icon icon="pen" /> | Reject a pending keyword suggestion. |
+| `update_keyword` <Icon icon="pen" /> | Change a keyword's context, exclusions, additional terms, platforms, or exact match. Also pauses or resumes a keyword. |
+| `delete_keyword` <Icon icon="pen" /> | Permanently remove a keyword, the mentions only it matched, and feeds that filter only on it. |
+| `accept_keyword_suggestion` <Icon icon="pen" /> | Apply a pending AI keyword suggestion. |
+| `reject_keyword_suggestion` <Icon icon="pen" /> | Dismiss a pending AI keyword suggestion without applying it. |
 
 **Example prompts**
 
@@ -66,21 +82,18 @@ A **keyword** is a phrase (brand, competitor, product, or topic) Octolens contin
 
 ## Feeds & destinations
 
-A **feed** is a saved filter preset (a "view"), optionally wired to one or more notification **destinations** — each an email list, a Slack channel set, or a webhook URL with its own cadence. Pass a feed's `id` to `list_mentions` (as `view`) to reuse its filters.
+A **feed** is a saved filter preset (a "view"), optionally wired to one or more notification **destinations** — each an email list, a Slack channel set, or a webhook URL with its own cadence. Pass a feed's `id` to `list_mentions` (as `view`) to reuse its filters. The assistant reads feeds with `workspace` (part `feeds`).
 
 | Tool | What it does |
 | --- | --- |
-| `list_feeds` | List saved feeds with their filters and any wired-up destinations. |
-| `get_feed` | Fetch one feed with its filters and destinations. |
-| `create_feed` <Icon icon="pen" /> | Create a feed with simple (AND) or advanced (AND/OR) filters, including content terms, optionally with notification destinations. |
+| `create_feed` <Icon icon="pen" /> | Create a feed with simple (AND) or advanced (AND/OR) filters, optionally with notification destinations. |
 | `update_feed` <Icon icon="pen" /> | Change a feed's name, icon, or filters. |
-| `delete_feed` <Icon icon="pen" /> | Permanently delete a feed. |
+| `delete_feed` <Icon icon="pen" /> | Permanently delete a feed and its notifications. Mentions are not affected. |
 | `add_feed_destination` <Icon icon="pen" /> | Attach an email, Slack, or webhook destination (with its own cadence) to a feed. |
-| `remove_feed_destination` <Icon icon="pen" /> | Remove a destination from a feed. |
-| `search_slack_channels` | Resolve a Slack channel name to the channel ID that Slack destinations require. |
+| `remove_feed_destination` <Icon icon="pen" /> | Remove one destination from a feed and keep the rest. |
 
 <Note>
-Slack destinations need channel **IDs**, not names — the assistant calls `search_slack_channels` first to resolve them. Slack must be connected to your workspace, or writes are rejected.
+Slack destinations need channel **IDs**, not names — the assistant calls `workspace` with part `slack_channels` first to resolve them. Slack must be connected to your workspace, or writes are rejected.
 </Note>
 
 **Example prompts**
@@ -90,20 +103,14 @@ Slack destinations need channel **IDs**, not names — the assistant calls `sear
 
 ---
 
-## Workspace & usage
+## Setup (beta)
+
+**Feature-flagged.** These tools help set up a new workspace. They only appear for workspaces that have the setup beta.
 
 | Tool | What it does |
 | --- | --- |
-| `get_workspace` | Return workspace context — name, plan, enabled platforms — and the monitored company profile (industry, description, competitors, relevance guidelines). The assistant calls this once at the start of a session to ground tone and disambiguate mentions. |
-| `get_usage` | Return current usage against your plan limits (e.g. keyword and mention headroom). |
-| `get_global_filters` | Return the workspace-wide global filters applied across all queries. |
-| `list_tags` | List valid tag values (AI-assigned topical labels like `competitor_mention`, `buy_intent`, `bug_report`) for use in mention filters. |
-| `workspace_signals` | Up to 5 things that need attention, such as a noisy keyword, limit risk or a broken destination, each with a suggested action. |
-| `app_link` | Build a direct link to a page in the Octolens app. |
-| `list_workspaces` | List the workspaces you can access. |
-| `select_workspace` | Choose which workspace your assistant works in. |
-
-**Example prompts**
-
-- "What plan am I on and how many keywords can I still add?"
-- "What tags are available, and how many bug reports came in this week?"
+| `estimate_keyword_volume` | Estimate monthly mentions for up to 10 candidate keywords before adding them. Returns a low–high range for each. Creates nothing and uses no quota. |
+| `propose_setup` <Icon icon="pen" /> | Start building a setup proposal: up to 5 keywords with feeds, each with reasons. Runs in the background and adds nothing to the workspace. Limited to 5 proposals per workspace per day. |
+| `get_setup_proposal` | Check a setup proposal's progress and read it once it's ready. |
+| `apply_setup` <Icon icon="pen" /> | Apply a setup proposal: create the kept keywords and turn off flagged sources. |
+| `cleanup_setup` <Icon icon="pen" /> | After the first collection, apply the clean-up proposal, keep everything as is, or undo the setup changes. |
