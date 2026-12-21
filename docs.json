@@ -60,10 +60,11 @@
           {
             "group": "Concepts",
             "pages": [
-              "learn/dashboard",
+              "learn/insights",
               "learn/mentions",
               "learn/ai-relevance",
               "quickstart/feeds",
+              "quickstart/briefs",
               "learn/sentiment"
             ]
           },
@@ -230,12 +231,16 @@
       "destination": "/mcp/v2/overview#setup-guides"
     },
     {
+      "source": "/learn/platforms/instagram",
+      "destination": "/learn/platforms/overview"
+    },
+    {
       "source": "/learn/mention-limits",
       "destination": "/learn/mentions#your-monthly-mention-quota"
     },
     {
-      "source": "/learn/platforms/instagram",
-      "destination": "/learn/platforms/overview"
+      "source": "/learn/dashboard",
+      "destination": "/learn/insights"
     }
   ],
   "navbar": {

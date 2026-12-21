@@ -1,13 +1,13 @@
 ---
 title: "Using with AI agents"
-description: "Give an AI coding agent working knowledge of Octolens: install the Agent Skill, point LLMs at llms.txt, and choose between the CLI, MCP and REST for the task at hand."
+description: "Give an AI agent working knowledge of Octolens: point it at llms.txt and pick the CLI, MCP or REST for the task."
 ---
 
 {/* AUTHORED page (OCT-1512; agents funnel OCT-1534) — hand-written in the
     octolens/octolens repo under docs/cli/authored/scripting/ and published by
     `pnpm cli:docs:site`. Every `octolens` line below is docs-lint-verified
     against the live command registry; the surface-selection guidance here is
-    aligned with the Agent Skill overview page (/skill/overview) — change one,
+    aligned with the MCP overview page (/mcp/v2/overview) — change one,
     check the other. */}
 
 The CLI's guarantees — one JSON document on stdout, a frozen exit map,
@@ -29,43 +29,13 @@ self-throttle on, and the `UPGRADE_REQUIRED` wall (exit `6`, with
 `upgradeUrl`/`upgradeCommand` in the envelope, answered by `octolens
 upgrade`) are all on [Signup & the Agents plan](/cli/agents).
 
-## Install the Agent Skill
+## Connect the MCP server
 
-The fastest path is the official
-[Octolens Agent Skill](/skill/overview) — a drop-in package of expertise
-that teaches Claude Code, Cursor, and other compatible agents which commands
-to reach for, how to filter mentions, and the gotchas to avoid:
-
-```bash
-npx skills add octolens/skill
-```
-
-On Claude Code or Codex, install it as a plugin instead — the plugin bundles
-the same skill plus the hosted [MCP server](/mcp/v2/overview), which signs in
-with OAuth on first use (`/mcp` in Claude Code, `codex mcp login octolens` in
-Codex):
-
-```bash
-# Claude Code
-claude plugin marketplace add octolens/skill
-claude plugin install octolens@octolens
-
-# Codex
-codex plugin marketplace add octolens/skill
-codex plugin add octolens@octolens
-```
-
-The skill activates on its own whenever a task involves Octolens. It covers
-the two surfaces an agent cannot introspect — the CLI's command surface and
-the REST v2 endpoint surface — and tells the agent which to prefer when.
-With it installed, you can ask for outcomes ("pull last week's negative
-Reddit mentions and summarize the top complaints") instead of dictating
-commands.
+If your agent works with Claude, ChatGPT or Cursor, connect the [MCP server](/mcp/v2/overview). Its tools describe themselves, so the agent needs no extra setup.
 
 ## `llms.txt`
 
-Two machine-readable summaries exist for agents that read docs rather than
-install skills:
+Two machine-readable summaries exist for agents that read docs:
 
 - This docs site publishes an `llms.txt` index at
   [octolens.com/docs/llms.txt](https://octolens.com/docs/llms.txt), so an
@@ -88,19 +58,11 @@ by where the caller runs:
 | An MCP-capable agent working interactively | **The [MCP server](/mcp/v2/overview)** — its tools describe themselves, so no skill or doc reading is needed |
 | Application code, a non-Node runtime, a box where you cannot install a binary | **The [REST v2 API](/api/v2/overview)** |
 
-The CLI is a client of the same REST v2 API, but it adds the guarantees raw
-endpoints do not have: the frozen [exit-code map](/cli/contract/exit-codes)
-you can branch on instead of parsing message text, exactly one JSON document
-on stdout under `--json`, automatic rate-limit retry, a per-request
-`--timeout` that guarantees termination, and name-to-id resolution
-(`--keyword 'acme corp'` instead of a lookup call first). For an agent that
-can run shell commands, the CLI is the highest-leverage surface — the
-[Agent Skill](/skill/overview) makes the same recommendation.
+The CLI is a client of the same REST v2 API, but it adds the guarantees raw endpoints do not have: the frozen [exit-code map](/cli/contract/exit-codes) you can branch on instead of parsing message text, exactly one JSON document on stdout under `--json`, automatic rate-limit retry, a per-request `--timeout` that guarantees termination, and name-to-id resolution (`--keyword 'acme corp'` instead of a lookup call first). For an agent that can run shell commands, the CLI is the highest-leverage surface.
 
 ## Ground rules for an agent loop
 
-Whether or not the skill is installed, an agent driving the CLI should
-follow four rules — each backed by a guarantee on
+An agent driving the CLI should follow four rules, each backed by a guarantee on
 [The agent contract](/cli/scripting/agent-contract):
 
 1. **Always pass `--json`.** It guarantees pure output *and* forces
@@ -127,5 +89,4 @@ as much as read by you: the
 [agent contract](/cli/scripting/agent-contract) states the invariants, the
 [jq cookbook](/cli/scripting/jq-cookbook) gives working projections, and
 [Handling failure in scripts](/cli/scripting/handling-failure) gives the
-branch logic. An agent that has those three pages — or the skill, which
-distills them — will drive Octolens correctly on the first try.
+branch logic. An agent with those three pages will drive Octolens correctly on the first try.

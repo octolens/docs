@@ -1,6 +1,6 @@
 ---
-title: Feeds
-description: Saved filters over your mentions. Use defaults like Brand Mentions and Buy Intent, or build your own. Send any feed to a destination.
+title: "Feeds"
+description: "Saved filters over your mentions. Start from the feeds onboarding builds, like Brand mentions and Buying signals, or build your own. Send any feed to a destination."
 ---
 
 Feeds are saved filters over your mentions. Think of them as playlists for what you want to pay attention to. Most customers live inside a handful of feeds rather than scrolling through every mention.
@@ -8,10 +8,6 @@ Feeds are saved filters over your mentions. Think of them as playlists for what 
 Every feed can be sent to one or more [destinations](/quickstart/destinations) (Slack, email, or webhook), so matching mentions land where your team already works.
 
 ## How the Feeds sidebar is laid out
-
-<Frame caption="The Feeds sidebar, with All mentions pinned at the top and your default and custom feeds below.">
-  <img src="/images/feeds-overview.png" alt="Octolens Feeds sidebar showing All mentions, default feeds like Brand mentions and Competitor mentions, and custom feeds" />
-</Frame>
 
 Two entries sit above the **Feeds** header and are always pinned:
 
@@ -22,16 +18,18 @@ Below the Feeds header sit the **default feeds** (pre-configured for common work
 
 ## Default feeds
 
-| Feed | What it shows |
-|---|---|
-| **All mentions** | Every mention, both relevant and not relevant |
-| **Brand mentions** | Posts that mention your brand directly, tag `Own Brand Mention` |
-| **Competitor mentions** | Posts that mention your competitors. Useful for market sentiment, content ideas, and gap-spotting |
-| **Negative brand mentions** | Posts about your brand with negative sentiment. Use this to act quickly and protect your reputation |
-| **Buy Intent** | Posts where people express intent to buy or switch tools, like "looking for a \[tool]" or "alternatives to \[competitor]" |
-| **Industry insights** | Posts tagged `Industry Insights`, conversations about your category whether or not they mention your brand |
+Onboarding builds your first feeds from your use case. Most workspaces start with these:
 
-You can edit any default feed. Just open it, adjust the filters, and save.
+| Feed | What it shows |
+| --- | --- |
+| **Brand mentions** | Posts that mention your brand |
+| **Competitors** | Posts that mention the competitors you track |
+| **Buying signals** | Posts where people look for a tool like yours or want to switch |
+| **Product feedback** | Feature requests, bug reports and other feedback on your product |
+
+Depending on what you picked, you may also get feeds such as **Switching from competitors**, **Brand love**, **Negative mentions**, **Pricing** or **Community & events**.
+
+You can edit any default feed. Open it, adjust the filters, and save.
 
 ## Feed controls
 
@@ -64,6 +62,19 @@ You can also open any existing feed, tweak the filters, and save changes, or dup
 
 ## Available filters
 
+### AI filter
+
+Describe the posts you want in plain English, and the feed keeps only the mentions that match. Octolens checks the mentions it has already found and every new one.
+
+Use it for anything a keyword or tag can't express:
+
+- Users comparing social listening tools
+- Pricing complaints about your brand
+- A competitor launching agent features
+- Questions in your industry you could answer as the expert
+
+Run an AI filter across all your keywords or scope it to a few. Like any feed, you can send the results to Slack, email or a webhook.
+
 ### Keyword
 
 Scope to one or more of your tracked keywords. Example: narrow a feed to just `Octolens` + `social listening`.
@@ -78,7 +89,7 @@ In **Advanced filter**, Content has three options: **also mention any of**, **al
 
 ### Platform
 
-Filter by source. Options: LinkedIn, Instagram, Stack Overflow, GitHub, DEV, Reddit, Hacker News, Twitter/X, YouTube, TikTok, Bluesky, Newsletter, and, once you have connected a review page, Trustpilot, App Store, and Google Play. See [Tracked Platforms](/learn/platforms/overview) for what's monitored where.
+Filter by source. Options: LinkedIn, Instagram, Facebook, Threads, Stack Overflow, GitHub, DEV, Reddit, Hacker News, Twitter/X, YouTube, TikTok, Bluesky, Discord, News, Podcasts, Web, Newsletter, and, once you have connected a review page, Trustpilot, App Store, and Google Play. News, Podcasts, Web and Newsletter are on the Scale plan and up. See [Tracked Platforms](/learn/platforms/overview) for what's monitored where.
 
 ### Review rating
 
@@ -95,6 +106,14 @@ Filter by AI-assigned tag. Every mention gets one or more of these:
 `Own Brand Mention` · `Competitor Mention` · `Industry Insights` · `Product Question` · `Buy Intent` · `User Feedback` · `Bug Report` · `Hiring` · `Event` · `Promotional Post` · `AI generated`
 
 See [AI Relevance & Tags](/learn/ai-relevance) for what each tag means.
+
+### Post type
+
+Show only main posts or only replies. Works for X, Reddit and Bluesky.
+
+### Engagement
+
+Keep mentions with at least a set number of likes, reposts, replies or views on X, upvotes or comments on Reddit, or likes, reposts or replies on Bluesky. Octolens refreshes these numbers one hour and 24 hours after it collects a post.
 
 ### Sentiment
 
