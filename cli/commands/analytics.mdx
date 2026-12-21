@@ -262,7 +262,7 @@ With `--json`, stdout carries one JSON document with these fields. Backed by the
 | `usage.mentions.resetAt` | string \| null | When the mention counter resets (start of next cycle). `null` for plans without a reset schedule. |
 | `usage.keywords.count` | integer | Live keyword count. |
 | `usage.keywords.limit` | integer | Keyword allowance (plan + purchased add-ons). |
-| `usage.aiCredits.used` | number | AI credits consumed this calendar month (UTC) by Octolens' hosted agents (Home, Agents, Data Explorer, playground, Slack agent). One credit = one US cent; a model call spends its list price × 2 (OCT-2005). |
+| `usage.aiCredits.used` | number | AI credits used this calendar month (UTC) by Octolens agents (Home, Agents, Data Explorer, playground). One credit is one US cent. |
 | `usage.aiCredits.allowance` | number \| null | Monthly allowance (plan + support grants). `null` = unlimited (no plan today). |
 | `usage.aiCredits.remaining` | number \| null | `allowance − used` (floored at 0) plus bought credits left. `null` when unlimited. |
 | `usage.aiCredits.purchased` | number | Bought credits left — spent after the monthly allowance, never expire. |

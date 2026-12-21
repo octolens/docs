@@ -42,6 +42,7 @@
             "group": "Destinations",
             "pages": [
               "quickstart/destinations",
+              "quickstart/briefs",
               "quickstart/connect-slack",
               "quickstart/webhooks",
               "quickstart/csv-export",
