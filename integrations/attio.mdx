@@ -68,10 +68,6 @@ For the workflow blocks:
 
 The app's **Connections** tab has two sections, with different purposes.
 
-<Frame caption="The Octolens app's Connections tab in Attio. Paste your API key into Workspace connection; members link Octolens MCP under Member connections.">
-  <img src="/images/attio-connections.png" alt="Octolens app Connections tab in Attio showing Workspace connection and Member connections" />
-</Frame>
-
 ### Workspace connection
 
 This is where the **Octolens API key** goes — paste your **Read + Write** key here.
@@ -91,10 +87,6 @@ Each member can link their own Octolens account to **Octolens MCP** over OAuth �
 ### Trigger: New Octolens mention
 
 Starts a workflow every time Octolens collects a new mention in a view you choose.
-
-<Frame caption="The New Octolens mention trigger. Pick a view; the mention is emitted to downstream steps.">
-  <img src="/images/attio-trigger-config.png" alt="New Octolens mention trigger block configuration with the Octolens view dropdown and Mention received output" />
-</Frame>
 
 **Configuration**
 
@@ -124,10 +116,6 @@ Starts a workflow every time Octolens collects a new mention in a view you choos
 ### Step: Get mentions by author
 
 Fetches a person's recent mentions by **X handle and/or LinkedIn profile URL** — map these straight from an Attio Person's attributes. Provide either or both.
-
-<Frame caption="Get Octolens mentions by author. Map an Attio Person's X handle and/or LinkedIn URL straight into the inputs.">
-  <img src="/images/attio-get-mentions-by-author.png" alt="Get Octolens mentions by author step configuration with X handle and LinkedIn inputs mapped from workflow variables" />
-</Frame>
 
 **Configuration**
 
@@ -244,7 +232,7 @@ A typical enrichment workflow:
   <Card title="Feeds" icon="rss" href="/quickstart/feeds">
     How views (feeds) and their filters work in Octolens.
   </Card>
-  <Card title="AI Relevance & Tags" icon="sparkles" href="/learn/ai-relevance">
+  <Card title={"AI Relevance & Tags"} icon="sparkles" href="/learn/ai-relevance">
     What the sentiment and intent tags mean.
   </Card>
 </CardGroup>
