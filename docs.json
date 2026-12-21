@@ -42,7 +42,6 @@
             "group": "Destinations",
             "pages": [
               "quickstart/destinations",
-              "quickstart/briefs",
               "quickstart/connect-slack",
               "quickstart/webhooks",
               "quickstart/csv-export",
@@ -62,9 +61,11 @@
             "group": "Concepts",
             "pages": [
               "learn/dashboard",
+              "learn/insights",
               "learn/mentions",
               "learn/ai-relevance",
               "quickstart/feeds",
+              "quickstart/briefs",
               "learn/sentiment"
             ]
           },
