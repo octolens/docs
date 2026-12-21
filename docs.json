@@ -62,6 +62,7 @@
             "pages": [
               "learn/dashboard",
               "learn/mentions",
+              "learn/mention-limits",
               "learn/ai-relevance",
               "quickstart/feeds",
               "learn/sentiment"
