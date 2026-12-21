@@ -60,7 +60,6 @@
           {
             "group": "Concepts",
             "pages": [
-              "learn/dashboard",
               "learn/insights",
               "learn/mentions",
               "learn/ai-relevance",
@@ -238,6 +237,10 @@
     {
       "source": "/learn/mention-limits",
       "destination": "/learn/mentions#your-monthly-mention-quota"
+    },
+    {
+      "source": "/learn/dashboard",
+      "destination": "/learn/insights"
     }
   ],
   "navbar": {
