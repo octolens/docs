@@ -230,10 +230,6 @@
       "destination": "/mcp/v2/overview#setup-guides"
     },
     {
-      "source": "/learn/mention-limits",
-      "destination": "/learn/mentions#your-monthly-mention-quota"
-    },
-    {
       "source": "/learn/platforms/instagram",
       "destination": "/learn/platforms/overview"
     }
